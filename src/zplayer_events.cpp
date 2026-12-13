@@ -854,6 +854,8 @@ void ZPlayer::store_map_event(ZPlayer *p, char *data, int size, int dummy)
 		for(vector<ZGuiMainMenuBase*>::iterator i=p->gui_menu_list.begin(); i!=p->gui_menu_list.end(); ++i)
 			if((*i)->GetMenuType() == GMM_LOBBY) { in_lobby = true; break; }
 
+		p->menu_auto_paused = false;	//new map, our pause is gone
+
 		if(in_lobby)
 			ZDiag("store_map: map loaded but lobby open - keeping lobby (not closing menus)");
 		else

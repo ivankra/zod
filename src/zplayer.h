@@ -459,6 +459,7 @@ class ZPlayer : public ZClient
 		//Stats are tallied client-side (no protocol change); win/loss is decided
 		//locally at END_GAME because wiped-out players get no TEAM_ENDED.
 		bool show_match_summary;
+		bool menu_auto_paused;	//we paused the game because a menu is open
 		//#120: the summary waits for the end-of-game explosion to finish, then
 		//stays up until the player dismisses it with a click/Enter.
 		bool summary_pending;

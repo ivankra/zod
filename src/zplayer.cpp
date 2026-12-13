@@ -172,6 +172,7 @@ ZPlayer::ZPlayer() : ZClient()
 	splash_dismissed = false;
 	player_name = "Player";
 	our_mode = PLAYER_MODE;
+	menu_auto_paused = false;
 	hover_object = NULL;
 	disable_zcursor = false;
 	lshift_down = false;
@@ -1424,7 +1425,8 @@ void ZPlayer::Run()
 
 		//matchmaking lobby owns the start (ready-up); hide the click-to-resume bar
 		//so a stray click can't bypass it. Set before event processing + render.
-		zcomp_msg.SetSuppressResume(LobbyOpen());
+		//Also hide it while a menu auto-paused the game: closing the menu resumes.
+		zcomp_msg.SetSuppressResume(LobbyOpen() || menu_auto_paused);
 
 		//keep the lobby centered on the map view (not the full framebuffer, which
 		//includes the HUD). Done per-frame because the view dims aren't known yet
@@ -1637,6 +1639,22 @@ void ZPlayer::ProcessGame()
 
 		for(vector<ZGuiMainMenuBase*>::iterator i=gui_menu_list.begin();i!=gui_menu_list.end();++i)
 			(*i)->Process();
+
+		//pause solo games while a menu is open (not the lobby, it owns the pause)
+		int humans = 0;
+		for(vector<p_info>::iterator i=player_info.begin(); i!=player_info.end(); ++i)
+			if(i->mode == PLAYER_MODE) humans++;
+		bool want_pause = !gui_menu_list.empty() && !LobbyOpen() && zmap.Loaded() && humans <= 1;
+		if(want_pause && !menu_auto_paused && !ztime.IsPaused())
+		{
+			SendSetPaused(true);
+			menu_auto_paused = true;
+		}
+		else if(!want_pause && menu_auto_paused)
+		{
+			SendSetPaused(false);
+			menu_auto_paused = false;
+		}
 	}
 
 	//placing a cannon?
@@ -4617,7 +4635,7 @@ bool ZPlayer::MainMenuAbsorbLUnClick()
 
 			if(the_flags.quit_game) ExitProgram();
 
-			if(the_flags.pause_game) SendSetPaused(true);
+			if(the_flags.pause_game) { SendSetPaused(true); menu_auto_paused = false; }	//keep explicit pause
 
 			if(the_flags.start_bot) 
 			{
