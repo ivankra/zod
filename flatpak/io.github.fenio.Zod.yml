@@ -1,0 +1,28 @@
+# Build with `make` in this directory (see Makefile). Builds the committed main branch.
+app-id: io.github.fenio.Zod
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: zod
+finish-args:
+  - --share=ipc
+  - --share=network     # multiplayer
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --socket=pulseaudio
+  - --device=dri
+  - --persist=.         # ~/.zod_prefs, ~/.zod_campaign_progress, ~/zod_diag.log
+
+modules:
+  - name: zod
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+    post-install:
+      - install -Dm644 -t ${FLATPAK_DEST}/share/applications flatpak/${FLATPAK_ID}.desktop
+      - install -Dm644 -t ${FLATPAK_DEST}/share/metainfo flatpak/${FLATPAK_ID}.metainfo.xml
+      - install -Dm644 assets/icon_mac.png ${FLATPAK_DEST}/share/icons/hicolor/512x512/apps/${FLATPAK_ID}.png
+    sources:
+      - type: git
+        path: ..
+        branch: main

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Zod Engine
+GenericName=Real-time strategy game
+Comment=Open-source remake of the 1996 RTS Z
+Exec=zod
+Icon=io.github.fenio.Zod
+Terminal=false
+Categories=Game;StrategyGame;
+Keywords=Z;RTS;strategy;

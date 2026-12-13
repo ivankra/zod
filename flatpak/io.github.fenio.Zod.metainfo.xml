@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.fenio.Zod</id>
+  <name>Zod Engine</name>
+  <summary>Open-source remake of the 1996 RTS Z</summary>
+  <developer id="io.github.fenio">
+    <name>Zod Engine contributors</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>
+      The Zod Engine is an open-source remake of Z, the 1996 real-time strategy
+      game. Capture territory, build units in your factories and destroy the
+      enemy fort, in a 34-level single-player campaign, on generated maps, or
+      in multiplayer.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.fenio.Zod.desktop</launchable>
+  <url type="homepage">https://github.com/fenio/zod</url>
+  <url type="bugtracker">https://github.com/fenio/zod/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>A campaign map</caption>
+      <image>https://raw.githubusercontent.com/fenio/zod/main/docs/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-cartoon">moderate</content_attribute>
+    <content_attribute id="social-chat">intense</content_attribute>
+  </content_rating>
+  <releases>
+    <release version="0.5.2" date="2026-07-22"/>
+  </releases>
+</component>
