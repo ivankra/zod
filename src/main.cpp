@@ -189,10 +189,11 @@ int main(int argc, char **argv)
 	//player preferences (mouse mode, smoothing) + env overrides
 	ZPrefs_Load();
 
-	if(argc<=1) starting_conditions.setdefaults();
-	
 	//read in the arguments
 	starting_conditions.getoptions(argc, argv);
+
+	//no args, or only -U: normal launch
+	if(argc<=1 || starting_conditions.only_unlock_to_level) starting_conditions.setdefaults();
 	
 	//make sure there is nothing conflicting, 
 	//like we are trying to make a dedicated server that is supposed to connect to another server
@@ -286,6 +287,7 @@ int run_server_thread(void *nothing)
 		zserver.SetSettingsFilename(starting_conditions.settings_filename);
 	if(starting_conditions.read_p_settings)
 		zserver.SetPerpetualSettingsFilename(starting_conditions.p_settings_filename);
+	zserver.SetUnlockToLevel(starting_conditions.unlock_to_level);
 
 	zserver.SetBotBypassData(bot_bypass_data, bot_bypass_size);
 
@@ -434,6 +436,7 @@ void display_help(char *shell_command)
 	printf("-k                   - use faster and blander cursor\n");
 	printf("-v                   - display version and credits\n");
 	printf("-a                   - run shell based tray app\n");
+	printf("-U level             - unlock the campaign up to this level (1 = first)\n");
 	
 	printf("\nExample usage...\n");
 	printf("%s -c localhost -r 800x600 -w\n", shell_command);
@@ -547,11 +550,17 @@ int input_options::getoptions(int argc, char **argv)
 	int temp_int;
 	extern char *optarg;
 	extern int optind;
+	bool other_opts = false;
 
-	while ((c = getopt(argc, argv, "c:m:l:n:t:b:z:e:g:i:wr:dhvksuoaMD:L")) != -1)
+	while ((c = getopt(argc, argv, "c:m:l:n:t:b:z:e:g:i:wr:dhvksuoaMD:LU:")) != -1)
 	{
+		if(c != 'U') other_opts = true;
+
 		switch(c)
 		{
+			case 'U':	//unlock campaign up to this level
+				unlock_to_level = atoi(optarg);
+				break;
 			case 'M':	//#79: start on the menu, no map auto-loaded
 				menu_first = true;
 				break;
@@ -713,6 +722,8 @@ int input_options::getoptions(int argc, char **argv)
 		}
 		
 	}
+
+	only_unlock_to_level = unlock_to_level > 0 && !other_opts;
 
 	return 1;
 }

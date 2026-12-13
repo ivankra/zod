@@ -16,6 +16,7 @@ class ZServer : public ZCore
 		
 		void SetMapName(string map_name_);
 		void SetMapList(string map_list_name_);
+		void SetUnlockToLevel(int unlock_to_level_) { unlock_to_level = unlock_to_level_; }
 		//#79 / #136: menu_first is cleared once a map loads; menu_mode_session stays
 		//set for the whole session so we know to return to the menu after a match
 		//(vs a direct-map / multiplayer launch, which keeps auto-advancing).
@@ -61,7 +62,7 @@ class ZServer : public ZCore
 		//single-player campaign progress: remember which map in the list we
 		//reached, so the campaign resumes there instead of restarting at map 0.
 		string CampaignProgressPath();
-		void SaveCampaignProgress();
+		void SaveCampaignProgress(int resume_i);
 		void LoadCampaignProgress();
 		void ProcessEndGame();
 		void CheckEndGame();
@@ -187,6 +188,7 @@ class ZServer : public ZCore
 		bool load_maps_randomly;
 		int current_map_i;
 		int max_unlocked_i;   //#77: highest campaign map index reached (can't select past it)
+		int unlock_to_level;  //-U, 1-based (0 = none)
 		bool reload_same_map;   //set when the human lost: retry this map, don't advance (issue #47)
 
 		double next_scuffle_time;

@@ -79,6 +79,7 @@ ZServer::ZServer() : ZCore()
 	
 	current_map_i = -1;
 	max_unlocked_i = 0;
+	unlock_to_level = 0;
 	reload_same_map = false;
 	next_ref_id = 0;
 	game_on = false;
@@ -162,6 +163,13 @@ void ZServer::Setup()
 
 	//resume the single-player campaign where we left off
 	LoadCampaignProgress();
+
+	//-U: raise the unlock watermark and save it, keeping the resume point
+	if(unlock_to_level - 1 > max_unlocked_i && map_list.size() && !load_maps_randomly)
+	{
+		max_unlocked_i = min(unlock_to_level - 1, (int)map_list.size() - 1);
+		SaveCampaignProgress(current_map_i + 1);
+	}
 
 	//#79: in menu-first mode, stay idle (game_on=false, no map) until the player
 	//picks one from the menu. The map list is already read above, so the picker /
@@ -876,7 +884,7 @@ int ZServer::NextInMapList()
 		max_unlocked_i = current_map_i;
 
 	//remember how far the campaign has progressed
-	SaveCampaignProgress();
+	SaveCampaignProgress(current_map_i);
 
 	return current_map_i;
 }
@@ -892,7 +900,7 @@ string ZServer::CampaignProgressPath()
 	return string(home) + "/.zod_campaign_progress";
 }
 
-void ZServer::SaveCampaignProgress()
+void ZServer::SaveCampaignProgress(int resume_i)
 {
 	//only meaningful for a sequential (non-random) map-list campaign
 	if(load_maps_randomly) return;
@@ -904,7 +912,7 @@ void ZServer::SaveCampaignProgress()
 	FILE *fp = fopen(path.c_str(), "w");
 	if(!fp) return;
 	//line 1: where you are; line 2: highest map unlocked (#77)
-	fprintf(fp, "%d\n%d\n", current_map_i, max_unlocked_i);
+	fprintf(fp, "%d\n%d\n", resume_i, max_unlocked_i);
 	fclose(fp);
 }
 

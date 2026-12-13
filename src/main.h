@@ -32,6 +32,7 @@ class input_options
 		bool read_loginname;
 		bool read_password;
 		bool menu_first;	//#79: start on the menu with no map loaded
+		bool only_unlock_to_level;	//-U was the only option
 
 		string connect_address;
 		string map_name;
@@ -46,6 +47,7 @@ class input_options
 		int team;
 		int resolution_width;
 		int resolution_height;
+		int unlock_to_level;	//-U, 1-based (0 = none)
 		
 		input_options()
 		{
@@ -68,6 +70,8 @@ class input_options
 			read_loginname = false;
 			read_password = false;
 			menu_first = false;	//#79
+			only_unlock_to_level = false;
+			unlock_to_level = 0;
 			team = 0;
 
 			for(int i=0;i<MAX_TEAM_TYPES;i++)
