@@ -31,6 +31,8 @@ int           ZAudio_PlayChannel(int channel, ZAudio_Sound *sound, int loops);
 void          ZAudio_HaltChannel(int channel);
 bool          ZAudio_ChannelPlaying(int channel);
 void          ZAudio_SetChannelVolume(int channel, int volume);
+// Master SFX volume; scales every channel's own volume.
+void          ZAudio_SetSfxMasterVolume(int volume);
 bool          ZAudio_PlayMusic(ZAudio_Music *music, int loops);
 void          ZAudio_SetMusicVolume(int volume);
 bool          ZAudio_SetMusicPosition(double position);

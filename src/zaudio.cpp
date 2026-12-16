@@ -7,6 +7,15 @@
 static MIX_Mixer              *g_mixer = NULL;
 static std::vector<MIX_Track*> g_channels;
 static MIX_Track              *g_music = NULL;
+// MIX_ has one gain per track; keep SDL2_mixer's chunk x channel split by
+// storing each channel's own gain and multiplying in a master SFX gain.
+static std::vector<float>      g_channel_gain;
+static float                   g_sfx_master = 1.0f;
+
+static void apply_gain(size_t i)
+{
+    if (g_channels[i]) MIX_SetTrackGain(g_channels[i], g_channel_gain[i] * g_sfx_master);
+}
 
 bool ZAudio_Init(void)
 {
@@ -45,7 +54,8 @@ int ZAudio_AllocateChannels(int numchans)
     if (!g_mixer || numchans < 0) return 0;
     for (MIX_Track *t : g_channels) if (t) MIX_DestroyTrack(t);
     g_channels.assign(numchans, NULL);
-    for (int i = 0; i < numchans; i++) g_channels[i] = MIX_CreateTrack(g_mixer);
+    g_channel_gain.assign(numchans, 1.0f);
+    for (int i = 0; i < numchans; i++) { g_channels[i] = MIX_CreateTrack(g_mixer); apply_gain(i); }
     return numchans;
 }
 
@@ -110,9 +120,14 @@ bool ZAudio_ChannelPlaying(int channel)
 void ZAudio_SetChannelVolume(int channel, int volume)
 {
     float gain = (volume < 0) ? 1.0f : (volume / (float)ZAUDIO_MAX_VOLUME);
-    if (channel < 0) { for (MIX_Track *t : g_channels) if (t) MIX_SetTrackGain(t, gain); }
-    else if (channel < (int)g_channels.size() && g_channels[channel])
-        MIX_SetTrackGain(g_channels[channel], gain);
+    for (size_t i = 0; i < g_channels.size(); i++)
+        if (channel < 0 || (int)i == channel) { g_channel_gain[i] = gain; apply_gain(i); }
+}
+
+void ZAudio_SetSfxMasterVolume(int volume)
+{
+    g_sfx_master = (volume < 0) ? 1.0f : (volume / (float)ZAUDIO_MAX_VOLUME);
+    for (size_t i = 0; i < g_channels.size(); i++) apply_gain(i);
 }
 
 bool ZAudio_PlayMusic(ZAudio_Music *music, int loops)

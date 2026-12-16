@@ -5473,11 +5473,11 @@ void ZPlayer::ApplyVolume()
 {
 	switch(sound_setting)
 	{
-	case SOUND_0:   ZAudio_SetChannelVolume(-1, 0);         ZAudio_SetMusicVolume(0);        break;
-	case SOUND_25:  ZAudio_SetChannelVolume(-1, 128 / 4);   ZAudio_SetMusicVolume(80 / 4);   break;
-	case SOUND_50:  ZAudio_SetChannelVolume(-1, 128 / 2);   ZAudio_SetMusicVolume(80 / 2);   break;
-	case SOUND_75:  ZAudio_SetChannelVolume(-1, 128 * 3 / 4); ZAudio_SetMusicVolume(80 * 3 / 4); break;
-	case SOUND_100: ZAudio_SetChannelVolume(-1, 128);       ZAudio_SetMusicVolume(80);       break;
+	case SOUND_0:   ZAudio_SetSfxMasterVolume(0);         ZAudio_SetMusicVolume(0);        break;
+	case SOUND_25:  ZAudio_SetSfxMasterVolume(128 / 4);   ZAudio_SetMusicVolume(80 / 4);   break;
+	case SOUND_50:  ZAudio_SetSfxMasterVolume(128 / 2);   ZAudio_SetMusicVolume(80 / 2);   break;
+	case SOUND_75:  ZAudio_SetSfxMasterVolume(128 * 3 / 4); ZAudio_SetMusicVolume(80 * 3 / 4); break;
+	case SOUND_100: ZAudio_SetSfxMasterVolume(128);       ZAudio_SetMusicVolume(80);       break;
 	}
 }
 
